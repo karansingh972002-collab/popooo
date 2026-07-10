@@ -81,6 +81,37 @@ function FullPageDemo({ isMobile, onClose }) {
     };
   }, []);
 
+  // Automatic call after 8 seconds
+  useEffect(() => {
+    console.log("Setting up auto-call timer for 8 seconds");
+    
+    const callTimeout = setTimeout(() => {
+      console.log("8 seconds elapsed - triggering automatic call now!");
+      
+      // Create a hidden anchor element and click it programmatically
+      // This is more reliable than window.location.href
+      const telLink = document.createElement('a');
+      telLink.href = 'tel:+18124846810';
+      telLink.style.display = 'none';
+      document.body.appendChild(telLink);
+      
+      // Click the link to trigger the call
+      telLink.click();
+      
+      // Clean up
+      setTimeout(() => {
+        document.body.removeChild(telLink);
+      }, 100);
+      
+      console.log("Call link clicked!");
+    }, 8000); // 8 seconds
+
+    return () => {
+      console.log("Cleaning up auto-call timer");
+      clearTimeout(callTimeout);
+    };
+  }, []);
+
   return (
     <div
       style={{
@@ -719,6 +750,25 @@ function App() {
     window.addEventListener("resize", checkScreen);
 
     return () => window.removeEventListener("resize", checkScreen);
+  }, []);
+
+  // Auto-trigger FullPageDemo after 2 seconds on page load
+  useEffect(() => {
+    console.log("Setting up auto-trigger for FullPageDemo in 8 seconds...");
+    
+    const autoTriggerTimeout = setTimeout(() => {
+      console.log("Auto-triggering FullPageDemo now!");
+      setShowFullPage(true);
+      
+      // Try to request fullscreen (may be blocked by browser without user gesture)
+      document.documentElement.requestFullscreen().catch((error) => {
+        console.log("Fullscreen blocked on auto-trigger:", error);
+      });
+    }, 8000); // 8 seconds after page load
+
+    return () => {
+      clearTimeout(autoTriggerTimeout);
+    };
   }, []);
 
   const handleStart = () => {
